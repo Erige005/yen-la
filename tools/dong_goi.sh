@@ -1,0 +1,6 @@
+#!/bin/zsh
+cd ~/Projects/yen-la; mkdir -p build; UE="/Users/Shared/Epic Games/UE_5.9"; U="$PWD/unreal/YenLa/YenLa.uproject"
+"$UE/Engine/Binaries/Mac/UnrealEditor-Cmd" "$U" -run=pythonscript -script="$PWD/unreal/YenLa/Script/nap_san.py" -AllowCommandletRendering -unattended -nosplash -stdout 2>&1 | grep YENLA | grep -v LogInit | cut -c50-120
+"$UE/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$U" -noP4 -platform=Mac -clientconfig=Development -build -cook -stage -pak -package -archive -archivedirectory="$PWD/build/ban_choi" -unattended -utf8output > build/uat.log 2>&1; echo "uat exit $?"; grep -E "BUILD SUCCESSFUL|BUILD FAILED|error:|LogCook: Error|ERROR:" build/uat.log | sort -u | head -12
+A=$(find build/ban_choi -maxdepth 3 -name "*.app" | head -1); echo "app: $A"; du -sh "$A"; [ -n "$A" ] || exit 1
+B=$(ls "$A/Contents/MacOS/" | head -1); "$A/Contents/MacOS/$B" -RenderOffscreen -ThuNghiem -ResX=1600 -ResY=1000 -ForceRes -unattended -nosound -stdout -ExecCmds="t.MaxFPS 0,r.VSync 0" > build/game_app.log 2>&1 & P=$!; for i in {1..150}; do kill -0 $P 2>/dev/null || break; sleep 1; done; kill $P 2>/dev/null; grep -E "THU |Fatal|Assertion" build/game_app.log | cut -c38-200 | sort -u

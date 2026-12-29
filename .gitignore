@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+/build/
+/docs/
+CLAUDE.md
+/data/khao_sat*.json
+/data/layout.json
+/unreal/YenLa/Binaries/
+/unreal/YenLa/Build/
+/unreal/YenLa/Content/
+/unreal/YenLa/DerivedDataCache/
+/unreal/YenLa/Intermediate/
+/unreal/YenLa/Saved/
+*.xcworkspace
+*.xcodeproj
