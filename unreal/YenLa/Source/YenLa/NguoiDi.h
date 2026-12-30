@@ -23,6 +23,9 @@ protected:
 	float NhipBuoc = 0.f;
 	// -ThuNghiem: tu di qua cac diem, chup hinh, do fps roi thoat
 	void ThuNghiem(float Dt);
+	void DoiGio(int32 G);
+	bool DiThu(float Dt);
+	int32 Gio = 0;
 	bool bThu = false;
 	int32 Diem = -1;
 	int32 Khung = 0;

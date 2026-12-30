@@ -1,8 +1,9 @@
 """yen_la.blend -> FBX theo o 24 m cho Unreal. Tach: than, la, nuoc."""
 import bpy, math, json, collections, sys
 from pathlib import Path
-R = Path(__file__).resolve().parent.parent; O = R/'build/fbx'; O.mkdir(exist_ok=True); [f.unlink() for f in O.glob('*.fbx')]
+R = Path(__file__).resolve().parent.parent; CHI = __import__('os').environ.get('CHI_O_BO'); O = R/('build/fbx_sua' if CHI else 'build/fbx'); O.mkdir(exist_ok=True); [f.unlink() for f in O.glob('*.fbx')]
 bpy.ops.wm.open_mainfile(filepath=str(R/'build/yen_la.blend')); S = bpy.context.scene; dg = bpy.context.evaluated_depsgraph_get()
+_b = R/'nha-toi/bo_khoi.txt'; BO = tuple(_b.read_text().split()) if _b.exists() else (); SUA = set()   # tien to doi tuong bo qua khi xuat
 G = collections.defaultdict(lambda: ([], [], [], [], {}))   # verts, faces, mat, smooth, slot
 NEN = ('DuongQuanhAo', 'MatDuong', 'DuongCho', 'DuongPho', 'SanDinhChua', 'NenDat', 'Ao_')
 for o in S.objects:
@@ -13,6 +14,7 @@ for o in S.objects:
     names = [s.material.name if s.material else 'none' for s in o.material_slots] or ['none']
     cx = sum(v.x for v in V)/len(V); cy = sum(v.y for v in V)/len(V); big = max(max(v.x for v in V)-min(v.x for v in V), max(v.y for v in V)-min(v.y for v in V)) > 40; chu = o.type == 'FONT'
     mp = {}
+    if base.startswith(BO): SUA.add('o_%d_%d' % (cx//24, cy//24)); continue
     for p in me.polygons:
         n = names[min(p.material_index, len(names)-1)]; ten = n.split('_', 2)[-1]
         if ten == 'NuocAo': key = 'nuoc'
@@ -29,7 +31,8 @@ for o in S.objects:
     # canh sac
     o.evaluated_get(dg).to_mesh_clear()
 for o in list(S.objects): bpy.data.objects.remove(o)
-T = 0; objs = []
+if CHI: G = {k: v for k, v in G.items() if k in SUA}
+print('BO QUA', SUA); T = 0; objs = []
 for k, (vs, fs, ms, sm, sl) in G.items():
     me = bpy.data.meshes.new('YL_'+k.replace('-', 'm')); me.from_pydata(vs, [], fs); [me.materials.append(bpy.data.materials[n]) for n in sl]; me.polygons.foreach_set('material_index', ms); me.polygons.foreach_set('use_smooth', sm); me.validate(); 
     if not k.startswith('la'):   # tach dinh o canh sac de Unreal khong bo tron
